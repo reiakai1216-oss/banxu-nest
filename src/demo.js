@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Synthetic shapes, made expressly for the public example. Units: mm.
-function demoJob() {
+function demoJob(kind) {
   const circle = (x, y, r) => ({ c: [x, y, r] });
   const poly = (...p) => ({ v: p });
+  if (kind === 'interlock') {
+    const angle = poly([0, 0], [80, 0], [80, 30], [30, 30], [30, 80], [0, 80]);
+    return {
+      stock: { w: 111, h: 80, gap: 1, edge: 0, rotation: 'half' },
+      parts: [{ name: 'L-80', qty: 2, rings: [angle] }],
+    };
+  }
   const slot = (x, y, w, h) =>
     poly([x + h / 2, y], [x + w - h / 2, y, 1], [x + w - h / 2, y + h], [x + h / 2, y + h, 1]);
   return {

@@ -64,6 +64,15 @@ function createLayout(G) {
       }
     return start >= 0 && a.flat.every((x, i) => Math.abs(x - b.flat[(i + start) % n]) < eps);
   }
+  function projectTitle({ title }) {
+    if (typeof title !== 'string') return {};
+    return {
+      title: title
+        .replace(/[\u0000-\u001f\u007f]/g, ' ')
+        .trim()
+        .slice(0, 80),
+    };
+  }
   function prepare(spec) {
     const stock = stockOf(spec?.stock);
     ensure(
@@ -99,7 +108,7 @@ function createLayout(G) {
       variants.push(poses);
       for (let copy = 0; copy < part.qty; ++copy) items.push({ id: items.length, type, copy });
     }
-    return { stock, parts, items, variants, allowed };
+    return { ...projectTitle(spec), stock, parts, items, variants, allowed };
   }
 
   function inside(s, p, x, y) {
@@ -337,6 +346,7 @@ function createLayout(G) {
     return {
       format: 'banxu-nest',
       version: 1,
+      ...projectTitle(job),
       stock: { ...job.stock },
       parts: job.parts.map(({ name, qty, rings }) => ({ name, qty, rings })),
       placements: placements?.map(({ id, sheet, x, y, angle }) => ({ id, sheet, x, y, angle })) ?? null,
@@ -351,13 +361,7 @@ function createLayout(G) {
       const r = inspect(job, spec.placements);
       ensure(!r.errors.length, '项目里的排版无效 / Invalid saved layout');
     }
-    const data = snapshot(job, spec.placements);
-    if (typeof spec.title === 'string')
-      data.title = spec.title
-        .replace(/[\u0000-\u001f\u007f]/g, ' ')
-        .trim()
-        .slice(0, 80);
-    return data;
+    return snapshot(job, spec.placements);
   }
   return { stockOf, prepare, inspect, run, open, snapshot, maxParts };
 }
