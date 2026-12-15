@@ -1,8 +1,10 @@
 # 板序 · Banxu Nest
 
-[English](README.md) · [示例工程](examples/kit.banxu.json) · [DXF 与校验说明](docs/validation.md) · [参与开发](CONTRIBUTING.md) · [MIT 许可](LICENSE)
+**[在线试用](https://reiakai1216-oss.github.io/banxu-nest/?lang=zh)** · [下载离线版 HTML · v0.1.1](https://github.com/reiakai1216-oss/banxu-nest/releases/download/v0.1.1/Banxu-Nest-0.1.1.html) · [反馈问题](https://github.com/reiakai1216-oss/banxu-nest/issues/new/choose) · [English](README.md)
 
-板序是一款离线运行的钣金排版工具。导入二维 DXF，设置板幅、间距和留边，就能查看零件放在哪张板上、占用多少材料，再按板导出图纸。浏览器版和命令行版共用同一套几何计算程序。
+板序是一款钣金排版工具。导入二维 DXF，设置板幅、间距和留边，就能查看每张板放了哪些零件、用了多少材料，再按板导出图纸。图纸在本机处理。
+
+[试试两块 L 形件怎样省下一张板](https://reiakai1216-oss.github.io/banxu-nest/?lang=zh&demo=interlock)。打开就能看到排好的结果，无需注册，也不用准备图纸。
 
 ![内置示例的 17 个零件排在一张板上，橙色角板交错放置，底部四块座板带有圆孔。](examples/sheet-01.svg)
 
@@ -10,13 +12,15 @@
 
 ## 第一次使用
 
-1. 在仓库首页点 **Code → Download ZIP**，解压后用新版 Edge 或 Chrome 打开 **`index.html`**。保留旁边的 `src` 和 `web` 文件夹。若拿到单文件版 `Banxu-Nest-0.1.0.html`，直接双击即可。
+1. 用电脑上的新版 Edge 或 Chrome [打开 17 件示例](https://reiakai1216-oss.github.io/banxu-nest/?lang=zh)。需要断网使用时，[下载单文件离线版](https://github.com/reiakai1216-oss/banxu-nest/releases/download/v0.1.1/Banxu-Nest-0.1.1.html)，双击文件即可。
 2. 先试内置示例。选中橙色角板，拖动它或按 **R** 旋转。若新位置越过留边或间距不足，零件会回到原位。
 3. 点 **新建** 清空示例，拖入[连接片 DXF](examples/parts/03-link.dxf)，或者点 **添加形状** 画一个简单零件。设置件数、板长、板宽、间距、留边和允许的角度。
 4. 点 **自动排版**，核对已排件数和校验状态。如果有零件放不下，点状态查看详情，调整设置后重新排版。
 5. 点 **导出结果 → 整单打包 → 下载 ZIP**。压缩包包含可编辑项目、零件清单，以及每张板的 DXF 和 SVG 预览。
 
-**保存** 会生成 `.banxu.json` 项目文件，下次点 **打开** 即可继续。项目没有自动保存功能。程序只在本地保存语言偏好，图纸在浏览器中处理，无需联网。
+**保存** 会生成 `.banxu.json` 项目文件，下次点 **打开** 即可继续。程序只记住语言偏好，不会自动保存图纸。若下载的是源码压缩包，请完整解压，保留 `src` 和 `web` 文件夹，再打开 `index.html`。
+
+[反馈问题](https://github.com/reiakai1216-oss/banxu-nest/issues/new/choose)时，请写明使用的浏览器版本、操作步骤和预期结果。可以用[示例工程](examples/kit.banxu.json)或自绘的简化图形复现。反馈内容公开可见，请去掉真实项目名、客户资料和生产图纸。
 
 | 想做什么 | 操作 |
 | --- | --- |
@@ -28,9 +32,9 @@
 
 ## 两块角板能不能放在一张板上
 
-打开[角板交错示例](examples/interlock.banxu.json)。每块 L 形件的外接矩形为 80 × 80 毫米，两条边的厚度都是 30 毫米。平排两个外接矩形并留出 1 毫米间距，需要 161 毫米的板长。将其中一块旋转 180°，两个 L 形件可以交错放进一张 **111 × 80 毫米** 的板。
+[在线打开角板交错示例](https://reiakai1216-oss.github.io/banxu-nest/?lang=zh&demo=interlock)，或在离线版中打开[示例项目](examples/interlock.banxu.json)。每块 L 形件的外接矩形为 80 × 80 毫米，两条边的厚度都是 30 毫米。平排两个外接矩形并留出 1 毫米间距，需要 161 毫米的板长。将其中一块旋转 180°，两个 L 形件可以交错放进一张 **111 × 80 毫米** 的板。
 
-在应用中把允许旋转改为 **0°**，重新排版会用两张板。改回 **0° / 180°** 再排，就能看到一张板的方案。这里的零留边只用于演示几何关系。
+把「允许旋转」改为 **0°**，点 **自动排版**，会用 **2 张板**。改回 **0° / 180°** 再排，就只用 **1 张板**。这里的零留边只用于演示几何关系。
 
 ## 图纸要求与导出格式
 
@@ -63,8 +67,8 @@ node --test
 node scripts/build.cjs
 ```
 
-构建后可在 `dist` 目录中找到单文件离线版。仓库提供 [C++17 源码](src/predicates.cpp) 和编译好的 WebAssembly 模块。[独立校验说明](docs/validation.md) 介绍如何用另一套 DXF 读取器和几何库复核结果。
+构建后的 `dist/Banxu-Nest-0.1.1.html` 可与[版本说明](https://github.com/reiakai1216-oss/banxu-nest/releases/tag/v0.1.1)中的 SHA-256 校验值比对。仓库提供 [C++17 源码](src/predicates.cpp) 和编译好的 WebAssembly 模块。[独立校验说明](docs/validation.md) 介绍如何用另一套 DXF 读取器和几何库复核结果。
 
-欢迎用中文或英文[报告问题、提交改进](CONTRIBUTING.md)。请用有权公开的简化图形复现问题，避免上传客户图纸、真实订单或个人资料。
+欢迎用中文或英文[参与开发](CONTRIBUTING.md)。
 
 本项目采用 [MIT 许可证](LICENSE)。

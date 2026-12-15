@@ -1,8 +1,10 @@
 # Banxu Nest · 板序
 
-[简体中文](README.zh-CN.md) · [Sample job](examples/kit.banxu.json) · [DXF & validation notes](docs/validation.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+**[Try in your browser](https://reiakai1216-oss.github.io/banxu-nest/?lang=en)** · [Download offline HTML · v0.1.1](https://github.com/reiakai1216-oss/banxu-nest/releases/download/v0.1.1/Banxu-Nest-0.1.1.html) · [Report an issue](https://github.com/reiakai1216-oss/banxu-nest/issues/new/choose) · [简体中文](README.zh-CN.md)
 
-Arrange flat DXF parts on rectangular sheets, check the clearances and export one drawing per sheet. The browser app and the Node.js command line share the same geometry engine. Both run offline.
+Arrange DXF parts on rectangular sheets, check the gaps and export one drawing per sheet. The browser app and Node.js CLI share a geometry engine. Your drawings stay on your device.
+
+[Try two interlocking angles](https://reiakai1216-oss.github.io/banxu-nest/?lang=en&demo=interlock) to see how a half-turn can save a sheet. The example opens with both parts in place. You can try it without a drawing or an account.
 
 ![Seventeen labeled parts on one sheet. Four motor plates with circular openings sit below four interlocking gussets.](examples/sheet-01.svg)
 
@@ -10,18 +12,22 @@ Arrange flat DXF parts on rectangular sheets, check the clearances and export on
 
 ## Try a layout
 
-1. Download the source ZIP from **Code → Download ZIP** and extract it. Open **`index.html`** in a recent desktop browser with WebAssembly enabled. Keep the `src` and `web` folders alongside it. Select **EN** in the toolbar for English.
+1. [Open the 17-piece demo](https://reiakai1216-oss.github.io/banxu-nest/?lang=en) in a recent desktop browser with WebAssembly enabled. For offline use, [download the standalone HTML](https://github.com/reiakai1216-oss/banxu-nest/releases/download/v0.1.1/Banxu-Nest-0.1.1.html), open it in your browser and select **EN**.
 2. Try moving one of the orange gussets. The editor rejects a move that crosses the margin or leaves too little space between parts. Select a part and press **R** to try the next allowed angle.
 3. Choose **New**, then drop [a sample DXF](examples/parts/03-link.dxf) into the window. Set the quantity and sheet dimensions, choose the allowed rotations and select **Auto nest**.
 4. Check **Placed parts** and the validation status. Click **Export → All sheets → Download ZIP** to get the project, a parts table, a DXF drawing and an SVG preview for each sheet.
 
-Use **Save** to keep an editable `.banxu.json` file. **Open** restores the project. The app has no autosave. It keeps only your language preference in local storage. Drawings are read in the browser without a server or telemetry.
+Use **Save** to keep an editable `.banxu.json` file. **Open** restores the project. There is no autosave. The app stores only your language preference. From the source ZIP, extract the whole folder and open `index.html` alongside `src` and `web`.
+
+[Report a problem](https://github.com/reiakai1216-oss/banxu-nest/issues/new/choose) with the browser version, steps and expected result. Use the [sample job](examples/kit.banxu.json) or a small synthetic drawing. Issues are public. Omit customer data, project names and production drawings.
 
 ## A small example you can check by hand
 
 The two [L-shaped parts](examples/angle.dxf) below each span 80 × 80 mm and have 30 mm legs. Two bounding boxes need 161 mm side by side with a 1 mm gap. Rotating one part by 180° lets their outlines interlock on a **111 × 80 mm** sheet.
 
-Open [the saved layout](examples/interlock.banxu.json) in the app, or use Node.js 20 or newer from the extracted folder. No npm installation is needed.
+[Open the two-part demo](https://reiakai1216-oss.github.io/banxu-nest/?lang=en&demo=interlock) or load [the saved layout](examples/interlock.banxu.json) offline. Choose **0°** and **Auto nest**. You should see **2 sheets**. Switch to **0° / 180°** and run again for **1 sheet**.
+
+To reproduce the result from the source folder, use Node.js 20 or newer. No npm installation is needed.
 
 ```sh
 node cli.cjs --stock 111x80 --edge 0 --gap 1 --rotation half --qty 2 --check examples/angle.dxf
@@ -63,7 +69,7 @@ node --test
 node scripts/build.cjs
 ```
 
-The build creates `dist/Banxu-Nest-0.1.0.html`, a portable single file. The repository includes the generated WebAssembly module and [its C++17 source](src/predicates.cpp). Rebuilding the kernel is only necessary for changes to that source.
+The build creates `dist/Banxu-Nest-0.1.1.html`. Compare its SHA-256 with the [release notes](https://github.com/reiakai1216-oss/banxu-nest/releases/tag/v0.1.1). The repository includes the generated WebAssembly module and [its C++17 source](src/predicates.cpp). Rebuild the kernel only when the source changes.
 
 [Validation notes](docs/validation.md) cover independent DXF checks using ezdxf and Shapely, seeded test jobs and the project format. [Contributions](CONTRIBUTING.md) are welcome in English or Chinese. Please share synthetic examples that you have the right to publish.
 
