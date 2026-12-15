@@ -1,0 +1,20 @@
+{
+  "name": "banxu-nest",
+  "description": "Offline sheet nesting and DXF validation. Browser workbench and a zero-dependency Node CLI.",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "main": "index.cjs",
+  "bin": {
+    "banxu-nest": "cli.cjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.cjs",
+    "kernel": "node scripts/kernel.cjs",
+    "examples": "node scripts/examples.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

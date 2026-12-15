@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>板序 · Banxu Nest</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007969'/%3E%3Cpath d='M6 6h8v12h4v8H6zM26 26h-6V14h-4V6h10z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="web/style.css" />
+  </head>
+  <body>
+    <header id="header">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#006c61" />
+          <path d="M6 7h9v13h5v9H6z" fill="#fff" />
+          <path d="M30 29h-8V17h-5V7h13z" fill="#79f1c5" />
+        </svg>
+        <strong>板序</strong><span>Banxu Nest</span>
+      </div>
+      <button id="mobileImport" data-tip="导入 DXF|Import DXF"><i data-icon="upload"></i> DXF</button>
+      <button class="project-title" id="rename" data-tip="重命名项目|Rename project">
+        <span id="projectName"></span><i data-icon="pencil"></i>
+      </button>
+      <div class="grow"></div>
+      <nav>
+        <button id="new" data-tip="新建项目|New project">
+          <i data-icon="plus"></i><span data-en="New">新建</span>
+        </button>
+        <button id="open" data-tip="打开项目文件|Open project file">
+          <i data-icon="folder"></i><span data-en="Open">打开</span>
+        </button>
+        <button id="save" data-tip="保存项目 Ctrl+S|Save project Ctrl+S">
+          <i data-icon="save"></i><span data-en="Save">保存</span>
+        </button>
+        <div class="divider"></div>
+        <button id="language" data-tip="切换为英文|Switch to Chinese">EN</button>
+        <button id="help" data-tip="帮助与示例|Help and demo"><i data-icon="help"></i></button>
+        <button id="export" class="primary">
+          <i data-icon="download"></i><span data-en="Export">导出结果</span><i data-icon="down"></i>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <aside id="side">
+        <div class="scroll">
+          <section class="settings">
+            <div class="section-title">
+              <h2 data-en="Stock setup">板材设置</h2>
+              <label class="preset"
+                ><select id="preset" data-tip="选择常用板材尺寸|Choose sheet size">
+                  <option value="" data-en="Custom">自定义尺寸</option>
+                  <option value="1200x660">1200 × 660</option>
+                  <option value="1200x800">1200 × 800</option>
+                  <option value="2000x1000">2000 × 1000</option>
+                  <option value="2440x1220">2440 × 1220</option>
+                  <option value="2500x1250">2500 × 1250</option>
+                  <option value="3000x1500">3000 × 1500</option>
+                  <option value="6000x1500">6000 × 1500</option></select
+                ><i data-icon="down"></i
+              ></label>
+            </div>
+            <div class="dimensions">
+              <label
+                ><span data-en="Length (X)">板长 X</span>
+                <div class="field">
+                  <input id="w" type="number" min="1" max="100000" step="any" required /><small>mm</small>
+                </div></label
+              >
+              <label
+                ><span data-en="Width (Y)">板宽 Y</span>
+                <div class="field">
+                  <input id="h" type="number" min="1" max="100000" step="any" required /><small>mm</small>
+                </div></label
+              >
+              <label
+                ><span data-en="Part gap">零件间距</span>
+                <div class="field">
+                  <input id="gap" type="number" min=".01" max="10000" step="any" required /><small
+                    >mm</small
+                  >
+                </div></label
+              >
+              <label
+                ><span data-en="Edge margin">板边留量</span>
+                <div class="field">
+                  <input id="edge" type="number" min="0" step="any" required /><small>mm</small>
+                </div></label
+              >
+            </div>
+            <div class="rotation-title">
+              <span data-en="Rotation">允许旋转</span><small data-en="No mirroring">不镜像</small>
+            </div>
+            <div id="rotation" class="seg">
+              <button data-rotation="fixed">0°</button><button data-rotation="half">0° / 180°</button
+              ><button data-rotation="quarter" data-en="Every 90°">每 90°</button>
+            </div>
+          </section>
+          <section class="library">
+            <div class="section-title">
+              <h2><span data-en="Parts">零件清单</span> <span id="kindCount" class="counter"></span></h2>
+              <button id="add" class="link">
+                <i data-icon="plus"></i><span data-en="Draw part">添加形状</span>
+              </button>
+            </div>
+            <button id="import">
+              <i data-icon="upload"></i><b data-en="Import DXF">导入 DXF</b
+              ><span data-en="or drop files">或拖入文件</span>
+            </button>
+            <div id="parts"></div>
+            <div id="libraryFoot">
+              <span id="totalParts"></span><button id="clear" data-en="Clear all">清空列表</button>
+            </div>
+          </section>
+        </div>
+        <div class="run-panel">
+          <button id="run" class="primary large">
+            <i data-icon="play"></i><span data-en="Auto nest">自动排版</span>
+          </button>
+        </div>
+      </aside>
+      <article id="desk">
+        <div class="summary">
+          <div class="stat utilization">
+            <div id="donut"><i data-icon="usage"></i></div>
+            <div><span data-en="Material yield">材料利用率</span><b id="util">—</b></div>
+          </div>
+          <div class="stat"><span data-en="Placed parts">已排零件</span><b id="count">—</b></div>
+          <div class="stat"><span data-en="Sheets used">使用板材</span><b id="sheets">—</b></div>
+          <div class="stat"><span data-en="Net area">零件净面积</span><b id="area">—</b></div>
+          <button id="status">
+            <i data-icon="shield"></i><span id="statusText"></span><i data-icon="right"></i>
+          </button>
+        </div>
+        <div class="toolbar">
+          <label class="sheet-label"
+            ><i data-icon="layers"></i
+            ><select id="sheet" data-tip="选择板材|Select sheet"></select
+            ><i data-icon="down"></i
+          ></label>
+          <button id="prev" data-tip="上一张|Previous sheet"><i data-icon="left"></i></button>
+          <button id="next" data-tip="下一张|Next sheet"><i data-icon="right"></i></button>
+          <span id="sheetSize"></span>
+          <div class="grow"></div>
+          <button id="undo" data-tip="撤销 Ctrl+Z|Undo Ctrl+Z"><i data-icon="undo"></i></button>
+          <button id="redo" data-tip="重做 Ctrl+Y|Redo Ctrl+Y"><i data-icon="redo"></i></button>
+          <div class="divider"></div>
+          <button id="labels" aria-pressed="true" data-tip="显示编号|Show part IDs">
+            <i data-icon="tag"></i><span data-en="IDs">编号</span>
+          </button>
+          <button id="margins" aria-pressed="true" data-tip="显示尺寸和留边|Dimensions and margins">
+            <i data-icon="ruler"></i><span data-en="Guides">标尺</span>
+          </button>
+        </div>
+        <div id="stage">
+          <svg
+            id="canvas"
+            xmlns="http://www.w3.org/2000/svg"
+            role="group"
+            aria-label="DXF"
+            tabindex="0"
+          ></svg>
+          <div id="empty" hidden>
+            <div class="empty-mark"><i data-icon="layers"></i></div>
+            <h2 id="emptyTitle"></h2>
+            <p id="emptyText"></p>
+            <div>
+              <button id="emptyAction" class="primary"></button
+              ><button id="showDemo" class="outline" data-en="Load demo">载入示例</button>
+            </div>
+          </div>
+          <div id="stale" hidden></div>
+          <div id="busy" hidden>
+            <div>
+              <strong data-en="Nesting…">正在排版…</strong
+              ><progress id="progress" max="1" value="0"></progress
+              ><button id="cancel" data-en="Cancel">取消</button>
+            </div>
+          </div>
+          <div id="selection" hidden></div>
+          <div id="zoom">
+            <button id="minus" data-tip="缩小|Zoom out"><i data-icon="minus"></i></button>
+            <button id="zoomLevel" data-tip="恢复适合窗口|Reset view">100%</button>
+            <button id="plus" data-tip="放大|Zoom in"><i data-icon="plus"></i></button>
+            <div class="divider"></div>
+            <button id="fit" data-tip="适合窗口 F|Fit view F"><i data-icon="fit"></i></button>
+          </div>
+          <div id="drop" hidden>
+            <i data-icon="upload"></i
+            ><strong data-en="Drop DXF files to import">松开以导入 DXF 文件</strong>
+          </div>
+        </div>
+        <footer>
+          <span id="hint"
+            ><i data-icon="pointer"></i
+            ><span data-en="Drag to move · Scroll to zoom · R to rotate"
+              >拖动零件调整位置 · 滚轮缩放 · R 旋转</span
+            ></span
+          >
+          <span id="cursor"></span>
+          <div class="grow"></div>
+          <span class="offline"
+            ><i data-icon="lock"></i><span data-en="Local only">仅在本机处理</span></span
+          >
+        </footer>
+      </article>
+    </main>
+    <input type="file" id="dxfFiles" accept=".dxf" multiple hidden />
+    <input type="file" id="projectFile" accept=".json" hidden />
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle"></h2>
+        <button id="close" aria-label="关闭 / Close"><i data-icon="x"></i></button>
+      </div>
+      <div id="modalBody"></div>
+      <div id="modalError" role="alert" hidden></div>
+      <div id="modalButtons"></div>
+    </dialog>
+    <div id="message" hidden role="status"></div>
+    <noscript
+      >请在支持 JavaScript 和 WebAssembly 的浏览器中打开。 / Requires JavaScript and
+      WebAssembly.</noscript
+    >
+    <script src="src/kernel.generated.js"></script>
+    <script src="src/geometry.js"></script>
+    <script src="src/dxf.js"></script>
+    <script src="src/layout.js"></script>
+    <script src="src/output.js"></script>
+    <script src="src/demo.js"></script>
+    <script src="web/app.js"></script>
+  </body>
+</html>

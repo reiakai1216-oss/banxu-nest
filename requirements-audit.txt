@@ -1,0 +1,3 @@
+# Optional, only for scripts/audit.py. The app and CLI use neither package.
+ezdxf==1.4.5
+shapely==2.1.2
