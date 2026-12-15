@@ -14,7 +14,8 @@ const html = get('index.html')
     /<link rel="stylesheet" href="web\/style.css"\s*\/?>/,
     () => '<style>\n' + get('web/style.css') + '\n</style>'
   )
-  .replace(/<script src="((?:web|src)\/[a-z.]+\.js)"><\/script>/gi, (_, p) => {
+  // Static hosting can cache scripts after an update. Ignore their version suffix offline.
+  .replace(/<script src="((?:web|src)\/[a-z.]+\.js)(?:\?v=[\d.]+)?"><\/script>/gi, (_, p) => {
     const js = get(p);
     if (/<\/script/i.test(js)) throw Error('Unexpected closing script tag: ' + p);
     return '<script>\n' + js + '\n</script>';
