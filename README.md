@@ -4,7 +4,11 @@
 
 Arrange DXF parts on rectangular sheets, check the gaps and export one drawing per sheet. The browser app and Node.js CLI share a geometry engine. Your drawings stay on your device.
 
-[Try two interlocking angles](https://reiakai1216-oss.github.io/banxu-nest/?lang=en&demo=interlock) to see how a half-turn can save a sheet. The example opens with both parts in place. You can try it without a drawing or an account.
+[Try two interlocking angles](https://reiakai1216-oss.github.io/banxu-nest/?lang=en&demo=interlock) to see how a half-turn can save a sheet. No drawing or account required.
+
+**[Check five plates in your CAD software](https://reiakai1216-oss.github.io/banxu-nest/examples/cad-check/?lang=en)** · [Download the offline test kit (ZIP)](https://reiakai1216-oss.github.io/banxu-nest/examples/cad-check/Banxu-Nest-CAD-Check-0.1.1.zip)
+
+Compare the same part drawn in inches and millimetres, then check five profiles and 25 openings in the exported DXF. The kit includes Banxu Nest v0.1.1, an editable project and a feedback form that works offline. Extract the ZIP and open `START.html`.
 
 ![Seventeen labeled parts on one sheet. Four motor plates with circular openings sit below four interlocking gussets.](examples/sheet-01.svg)
 

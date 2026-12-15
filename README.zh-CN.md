@@ -4,7 +4,11 @@
 
 板序是一款钣金排版工具。导入二维 DXF，设置板幅、间距和留边，就能查看每张板放了哪些零件、用了多少材料，再按板导出图纸。图纸在本机处理。
 
-[试试两块 L 形件怎样省下一张板](https://reiakai1216-oss.github.io/banxu-nest/?lang=zh&demo=interlock)。打开就能看到排好的结果，无需注册，也不用准备图纸。
+[试试两块 L 形件怎样省下一张板](https://reiakai1216-oss.github.io/banxu-nest/?lang=zh&demo=interlock)。无需注册，也不用准备图纸。
+
+**[用自己的 CAD 复核 5 块安装板](https://reiakai1216-oss.github.io/banxu-nest/examples/cad-check/?lang=zh)** · [下载离线试用包 ZIP](https://reiakai1216-oss.github.io/banxu-nest/examples/cad-check/Banxu-Nest-CAD-Check-0.1.1.zip)
+
+同一块安装板有毫米和英寸两份单件图，可以检查尺寸换算，也可以直接核对排版图中的 5 个外轮廓和 25 个孔。试用包附带板序 v0.1.1、可编辑项目和离线反馈表。完整解压后，打开 `START.html` 即可。
 
 ![内置示例的 17 个零件排在一张板上，橙色角板交错放置，底部四块座板带有圆孔。](examples/sheet-01.svg)
 
