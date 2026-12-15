@@ -2,7 +2,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const { readFileSync } = require('node:fs');
+const { readFileSync, mkdtempSync, writeFileSync, rmSync } = require('node:fs');
+const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const crypto = require('node:crypto');
 const { layout: L, output: O, dxf: D, demo } = require('..');
@@ -59,6 +60,44 @@ test('ZIP is deterministic and carries editable project, CSV and verified per-sh
     assert.equal(D.read(entries.get(stem + '.dxf')).parts.length, sheet.parts.length);
     assert.equal(entries.get(stem + '.svg'), O.sheetSVG(job, p, sheet.index));
   }
+});
+test('project title survives a ZIP export without changing placements or adding unnamed fields', () => {
+  const spec = L.open(readFileSync(join(__dirname, '../examples/interlock.banxu.json'), 'utf8'));
+  const before = L.prepare(spec);
+  const unnamed = L.snapshot(before, spec.placements);
+  assert.equal(Object.hasOwn(unnamed, 'title'), false);
+  const named = L.prepare({ ...spec, title: '  试排\n017  ' });
+  const entries = storedEntries(O.bundle(named, spec.placements));
+  const restored = L.open(entries.get('project.banxu.json'));
+  assert.deepEqual(restored, { ...unnamed, title: '试排 017' });
+  assert.equal(L.snapshot(L.prepare({ ...spec, title: 'A'.repeat(81) }), null).title, 'A'.repeat(80));
+  assert.equal(Object.hasOwn(L.snapshot(L.prepare({ ...spec, title: 123 }), null), 'title'), false);
+});
+test('CLI keeps the project title when replaying or recomputing a saved layout', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'banxu-title-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const name = join(dir, 'input.banxu.json');
+  const spec = L.open(readFileSync(join(__dirname, '../examples/interlock.banxu.json'), 'utf8'));
+  spec.title = '板序 · Batch 017';
+  writeFileSync(name, JSON.stringify(spec));
+  for (const repack of [false, true]) {
+    const out = join(dir, repack ? 'solved' : 'saved');
+    const result = run('--project', name, '--out', out, ...(repack ? ['--repack'] : []));
+    assert.equal(result.status, 0, result.stderr);
+    const restored = L.open(readFileSync(join(out, 'project.banxu.json'), 'utf8'));
+    assert.equal(restored.title, spec.title);
+    assert.deepEqual(restored.placements, spec.placements);
+  }
+});
+test('the interlock demo reproduces the saved example and the one-sheet rotation difference', () => {
+  const spec = demo('interlock');
+  const job = L.prepare(spec);
+  const saved = L.open(readFileSync(join(__dirname, '../examples/interlock.banxu.json'), 'utf8'));
+  assert.deepEqual(L.snapshot(job, L.run(job)), saved);
+  const fixed = L.prepare({ ...spec, stock: { ...spec.stock, rotation: 'fixed' } });
+  const checked = L.inspect(fixed, L.run(fixed));
+  assert.ok(checked.ok);
+  assert.equal(checked.sheets.length, 2);
 });
 test('CLI checks the shipped project and a pair of interlocking DXF parts', () => {
   const r = run('--project', 'examples/kit.banxu.json', '--check');
