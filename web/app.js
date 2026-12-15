@@ -45,6 +45,10 @@
   try {
     en = localStorage.getItem('banxu.lang') === 'en';
   } catch {}
+  // A shared link can select a built-in example and language without changing preferences.
+  const query = new URLSearchParams(location.search);
+  const language = query.get('lang');
+  if (language === 'zh' || language === 'en') en = language === 'en';
   const t = (zh, english) => (en ? english : zh);
   const names = {
     传动座板: 'Motor plate',
@@ -88,7 +92,7 @@
       .trim()
       .slice(0, 80);
   const baseName = () =>
-    cleanName(st.name || 'Banxu')
+    cleanName(projectName() || 'Banxu')
       .replace(/[\\/:*?"<>|]/g, '-')
       .replace(/[. ]+$/, '') || 'Banxu';
   const asRaw = (job) => L.snapshot(job, null).parts;
@@ -237,9 +241,15 @@
     );
     $('clear').hidden = !parts.length;
   }
+  function projectName() {
+    if (!st.sample) return st.name;
+    return st.name === '示例 · 角板交错'
+      ? t(st.name, 'Demo · Interlocking angles')
+      : t(st.name, 'Demo · Sheet metal kit');
+  }
   function docTitle() {
-    const n = st.sample && st.name === '示例 · 钣金组件' ? t(st.name, 'Demo · Sheet metal kit') : st.name;
-    $('projectName').textContent = (n || t('未命名项目', 'Untitled')) + (st.changed ? ' •' : '');
+    $('projectName').textContent =
+      (projectName() || t('未命名项目', 'Untitled')) + (st.changed ? ' •' : '');
     document.title = '板序 · Banxu Nest — ' + $('projectName').textContent;
   }
   function resetHistory() {
@@ -288,6 +298,7 @@
       sheet: 0,
       dirty: false,
       changed: true,
+      name: projectName(),
       sample: false,
     });
     resetHistory();
@@ -307,7 +318,7 @@
     draw();
   }
   function currentJob() {
-    return L.prepare({ stock: readStock(), parts: st.raw });
+    return L.prepare({ title: projectName(), stock: readStock(), parts: st.raw });
   }
   function stats() {
     const r = st.dirty ? null : st.report,
@@ -731,9 +742,9 @@
     busy(false);
     notify(t('已取消排版', 'Nesting cancelled'));
   });
-  function loadDemo() {
-    const spec = demoJob();
-    replace(spec, '示例 · 钣金组件', true);
+  function loadDemo(kind) {
+    const spec = demoJob(kind);
+    replace(spec, kind === 'interlock' ? '示例 · 角板交错' : '示例 · 钣金组件', true);
     acceptResult(st.job, L.run(st.job), false);
   }
   function discardThen(action) {
@@ -761,10 +772,11 @@
   on('rename', () =>
     modal(
       t('项目名称', 'Project name'),
-      `<input class="modal-input" id="docName" maxlength="80" value="${esc(st.name)}" aria-label="${t('项目名称', 'Project name')}">`,
+      `<input class="modal-input" id="docName" maxlength="80" value="${esc(projectName())}" aria-label="${t('项目名称', 'Project name')}">`,
       t('确定', 'Rename'),
       () => {
         st.name = cleanName($('docName').value);
+        st.sample = false;
         st.changed = true;
         docTitle();
       }
@@ -1048,7 +1060,7 @@
     if (!st.raw.length || st.busy) return;
     guarded(() => {
       const job = currentJob(),
-        data = { ...L.snapshot(job, st.dirty ? null : st.placed), title: st.name };
+        data = L.snapshot(job, st.dirty ? null : st.placed);
       download(baseName() + '.banxu.json', JSON.stringify(data, null, 2), 'application/json');
       st.changed = false;
       docTitle();
@@ -1167,7 +1179,8 @@
       try {
         let content, type, filename;
         if (kind === 'zip') {
-          content = O.bundle(st.job, st.placed, border);
+          // Renaming a solved project does not rerun the solver.
+          content = O.bundle({ ...st.job, title: projectName() }, st.placed, border);
           type = 'application/zip';
           filename = name + '.zip';
         } else if (kind === 'dxf') {
@@ -1204,7 +1217,7 @@
     modal(
       t('板序 · 快速上手', 'Banxu Nest · Quick start'),
       t(
-        `<p>社区版 0.1.0　·　离线排版工具</p>
+        `<p>社区版 0.1.1　·　离线排版工具</p>
        <h3>1　准备轮廓</h3>
        <p>用「新建」清空示例。拖入二维 ASCII DXF 或添加形状。支持直线、圆、圆弧与普通二维多段线。孔要完全位于外轮廓内。请先分解块和样条，删除尺寸辅助线。文字、标注和图纸空间不参与排版。</p>
        <h3>2　设置并排版</h3>
@@ -1214,7 +1227,7 @@
        <h3>4　保存与导出</h3>
        <p>Ctrl+S 保存项目。项目不会自动保存。导出前重新检查；DXF 保留圆和圆弧，SVG 仅供预览。请在 CAD/CAM 独立确认结果后再使用。</p>
        <p class="note">图纸在浏览器本地处理。示例是自制测试数据，不含生产图纸。</p>`,
-        `<p>Community 0.1.0 · Offline DXF nesting</p>
+        `<p>Community 0.1.1 · Offline DXF nesting</p>
        <h3>1　Prepare profiles</h3><p>Choose New to clear the demo. Drop 2D ASCII DXF files or add shapes. Use lines, arcs, circles and 2D polylines. Fully enclose holes. Explode blocks and splines and remove construction lines. Labels, dimensions and paper space are ignored.</p>
        <h3>2　Nest</h3><p>All dimensions are in mm. Check quantities, sheet size, gap, edge and angles. Click Auto nest. Up to 300 parts. No mirroring or hole filling. Heuristic, not guaranteed optimal.</p>
        <h3>3　Review</h3><p>Click a part or list item. Nudge 1 mm with arrows, 10 mm with Shift. R rotates, F fits, Ctrl+Z undoes, Ctrl+Y redoes. Invalid moves revert. Click the status for missing parts.</p>
@@ -1269,5 +1282,5 @@
     if (!drag) draw();
   }).observe($('stage'));
   localize();
-  loadDemo();
+  loadDemo(query.get('demo'));
 })();
