@@ -1,0 +1,4 @@
+src/kernel.generated.js
+dist
+examples
+*.dxf

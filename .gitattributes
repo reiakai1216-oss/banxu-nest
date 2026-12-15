@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.dxf -text whitespace=cr-at-eol
+*.wasm binary
+*.png binary
+src/kernel.generated.js linguist-generated=true
+examples/sheet-01.svg linguist-generated=true
